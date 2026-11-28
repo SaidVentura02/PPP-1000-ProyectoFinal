@@ -13,29 +13,31 @@ process_data = lambda items, keys: [
     {f"{keys[key]}":f"{process_item(item)[key]}" for key in range(len(keys))} for item in items
 ]
 
-get_destination = lambda lines: str(lines[0]).strip()
-get_visits = lambda lines: [lines[i] for i in range(len(lines)) if i > 0]
-
 times = lambda elements, element: len([e for e in elements if e == element])
 unique = lambda elements: [
     elements[i] for i in range(len(elements)) if times([elements[j] for j in range(i)], elements[i]) == 0
 ]
 
+destinations = lambda visits: unique([visit["destination"] for visit in visits])
 dnis_of_destination = lambda visits, destination: [
     visit["dni"] for visit in visits if visit["destination"] == destination
 ]
-other_destinations = lambda visits, destination: [
+other_destinations = lambda visits, destination: unique([
     visit["destination"] for visit in visits
     if visit["destination"] != destination and times(dnis_of_destination(visits, destination), visit["dni"]) > 0
-]
+])
 
-related_destinations = lambda lines: [
-    {"destination": destination}
-    for destination in unique(other_destinations(process_data(get_visits(lines), keys), get_destination(lines)))
+related_destinations = lambda visits: [
+    {"destination": destination, "related": related}
+    for destination in destinations(visits)
+    for related in other_destinations(visits, destination)
 ]
 
 print(
     related_destinations(
-        read_data()
+        process_data(
+            read_data(),
+            keys
+        )
     )
 )
