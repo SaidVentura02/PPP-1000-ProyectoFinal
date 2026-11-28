@@ -3,6 +3,7 @@
 #    @version 0.1.0
 #    @date 2026/11/24
 #
+
 import sys
 
 keys = ["name", "dni", "guide"]
@@ -16,15 +17,21 @@ process_data = lambda items, keys: [
     for item in items
 ]
 
-get_guide = lambda lines: str(lines[0]).strip()
-get_tourists = lambda lines: [lines[i] for i in range(len(lines)) if i > 0]
+times = lambda elements, element: len([e for e in elements if e == element])
+unique = lambda elements: [
+    elements[i] for i in range(len(elements)) if times([elements[j] for j in range(i)], elements[i]) == 0
+]
 
-tourists_of_guide = lambda tourists, guide: [tourist for tourist in tourists if tourist["guide"] == guide]
-
-guide_tourists = lambda lines: tourists_of_guide(process_data(get_tourists(lines), keys), get_guide(lines))
+guides = lambda tourists: unique([tourist["guide"] for tourist in tourists])
+tourists_by_guide = lambda tourists: [
+    tourist for guide in guides(tourists) for tourist in tourists if tourist["guide"] == guide
+]
 
 print(
-    guide_tourists(
-        read_data()
+    tourists_by_guide(
+        process_data(
+            read_data(),
+            keys
+        )
     )
 )
