@@ -4,7 +4,6 @@
     @date 2026/11/26
     @since 2026/11/16
 */
-
 import {init, printAddingNodes } from "./modules/dom.js";
 import { createAnchor, createDialog, createElement, createHead } from "./modules/dom-html-elements.js"; 
 import {STYLES} from "./modules/nodes-styles.js";
@@ -122,11 +121,19 @@ cleanData.appendChild(cleanDataButton);
 
 //Definicion de Dialogs de opciones y estadisticas
 
+//Contenido del dialog de Turistas por Frecuencia (se crea afuera de createDialog)
+const tableFrequentTourist = tableElement();
+addHeaders(tableFrequentTourist, ["Destino", "Turista", "DNI", "Visitas"]);
+const frequentTouristContent = createElement("div");
+frequentTouristContent.appendChild(createElement("h2", "Turistas por Frecuencia", STYLES.dialogTitle));
+frequentTouristContent.appendChild(createElement("p", "Estos son los 3 turistas que mas veces han visitado cada destino.", STYLES.dialogText));
+frequentTouristContent.appendChild(tableFrequentTourist);
+
 //Turistas mas frecuentes a un destino
 const [frequentTouristButton, frequentTouristDialog, frequentTouristButtonClose] = createDialog(
     "frequentTourist", 
     "Ver Turistas por Frecuencia a Destino",
-    createElement("h1", "Turistas por Frecuencia"), //Contenido del Dialog
+    frequentTouristContent, //Contenido del Dialog
     STYLES.button,
     STYLES.dialog,
     STYLES.button 
@@ -136,11 +143,19 @@ frequentTourist.appendChild(frequentTouristButton);
 frequentTourist.appendChild(frequentTouristDialog);
 frequentTouristDialog.appendChild(frequentTouristButtonClose);
 
+//Contenido del dialog de turistas por guia (se crea afuera de createDialog)
+const tableTouristOfGuide = tableElement();
+addHeaders(tableTouristOfGuide, ["Turista", "DNI", "Guia"]);
+const touristsOfGuideContent = createElement("div");
+touristsOfGuideContent.appendChild(createElement("h2", "Turistas por Guia", STYLES.dialogTitle));
+touristsOfGuideContent.appendChild(createElement("p", "Estos son los turistas de cada guia.", STYLES.dialogText));
+touristsOfGuideContent.appendChild(tableTouristOfGuide);
+
 //Turistas de un guia
 const [touristsOfGuideButton, touristsOfGuideDialog, touristsOfGuideButtonClose] = createDialog(
     "touristsOfGuide", 
     "Ver Turistas por Guia",
-    createElement("h1", "Turistas por Guia"), //Contenido del Dialog
+    touristsOfGuideContent, //Contenido del Dialog
     STYLES.button,
     STYLES.dialog,
     STYLES.button 
@@ -150,11 +165,19 @@ touristsOfGuide.appendChild(touristsOfGuideButton);
 touristsOfGuide.appendChild(touristsOfGuideDialog);
 touristsOfGuideDialog.appendChild(touristsOfGuideButtonClose);
 
+//Contenido del dialog de Destinos relacionados (se crea afuera de createDialog)
+const tableRelatedDestinations = tableElement();
+addHeaders(tableRelatedDestinations, ["Destino", "Destino relacionado"]);
+const relatedDestinationsContent = createElement("div");
+relatedDestinationsContent.appendChild(createElement("h2", "Destinos relacionados", STYLES.dialogTitle));
+relatedDestinationsContent.appendChild(createElement("p", "Estos son los otros destinos que visitaron los turistas que fueron a cada destino.", STYLES.dialogText));
+relatedDestinationsContent.appendChild(tableRelatedDestinations);
+
 //Destinos relacionados (por tipo de destino)
 const [relatedDestinationsButton, relatedDestinationsDialog, relatedDestinationsButtonClose] = createDialog(
     "relatedDestinations", 
     "Ver Destinos Relacionados",
-    createElement("h1", "Destinos relacionados"), //Contenido del Dialog
+    relatedDestinationsContent, //Contenido del Dialog
     STYLES.button,
     STYLES.dialog,
     STYLES.button 
@@ -164,11 +187,19 @@ relatedDestinations.appendChild(relatedDestinationsButton);
 relatedDestinations.appendChild(relatedDestinationsDialog);
 relatedDestinationsDialog.appendChild(relatedDestinationsButtonClose);
 
+//Contenido del dialog de Destinos por Turista (se crea afuera de createDialog)
+const tableTouristsDestinations = tableElement();
+addHeaders(tableTouristsDestinations, ["Turista", "DNI", "Destino"]);
+const touristsDestinationsContent = createElement("div");
+touristsDestinationsContent.appendChild(createElement("h2", "Destinos por Turista", STYLES.dialogTitle));
+touristsDestinationsContent.appendChild(createElement("p", "Estos son los destinos que visita cada turista.", STYLES.dialogText));
+touristsDestinationsContent.appendChild(tableTouristsDestinations);
+
 //Destinos de un turista
 const [touristsDestinationsButton, touristsDestinationsDialog, touristsDestinationsButtonClose] = createDialog(
     "touristsDestinations", 
-    "Ver Destinos Relacionados",
-    createElement("h1", "Destinos relacionados"), //Contenido del Dialog
+    "Ver Destinos por Turista",
+    touristsDestinationsContent, //Contenido del Dialog
     STYLES.button,
     STYLES.dialog,
     STYLES.button 
@@ -261,63 +292,52 @@ requestDestination();
 //
 //Peticiones asincronas para las estadisticas
 //
-const tableTouristOfGuide = tableElement();
-//addHeaders(tableTouristOfGuide,["Turista", "Guia"]);
 const requestTouristOfGuide = async () =>{
         let json = await getData("api/tourist-of-guide-query/");
         if(json.status){ 
             let jsonArray = JSON.parse(json.data);
-            jsonArray.map((item) => addContent(tableTouristOfGuide, [item.name, item.guide]));
+            jsonArray.map((item) => addContent(tableTouristOfGuide, [item.name, item.dni, item.guide]));
         } else{
             console.log("ERROR");
         }
     }
-//requestTouristOfGuide();
+requestTouristOfGuide();
 
 
-const tableFrequentTourist = tableElement();
-//addHeaders(tableFrequentTourist,["Turista", "Guia"]);
 const requestFrequentTourist = async () =>{
         let json = await getData("api/frequent-tourist-query/");
         if(json.status){ 
             let jsonArray = JSON.parse(json.data);
-            console.log(jsonArray)
-            //jsonArray.map((item) => addContent(tableFrequentTourist, [item.name, item.destination]));
+            jsonArray.map((item) => addContent(tableFrequentTourist, [item.destination, item.name, item.dni, item.count]));
         } else{
             console.log("ERROR");
         }
     }
-//requestFrequentTourist();
+requestFrequentTourist();
 
 
-const tableRelatedDestinations = tableElement();
-//addHeaders(tableFrequentTourist,["Turista", "Guia"]);
-const requestFRelatedDestinations = async () =>{
-        let json = await getData("api/related-destination-query/");
+const requestRelatedDestinations = async () =>{
+        let json = await getData("api/related-destinations-query/");
         if(json.status){ 
             let jsonArray = JSON.parse(json.data);
-            console.log(jsonArray)
-            //jsonArray.map((item) => addContent(tableRelatedDestinations [item.name, item.destination]));
+            jsonArray.map((item) => addContent(tableRelatedDestinations, [item.destination, item.related]));
         } else{
             console.log("ERROR");
         }
     }
-//requestRelatedDestinations();
+requestRelatedDestinations();
 
 
-const tableTouristsDestinations = tableElement();
-//addHeaders(tableFrequentTourist,["Turista", "Guia"]);
 const requestTouristsDestinations = async () =>{
         let json = await getData("api/tourists-destinations-query/");
         if(json.status){ 
             let jsonArray = JSON.parse(json.data);
-            console.log(jsonArray)
-            //jsonArray.map((item) => addContent(tableTouristsDestinations, [item.name, item.destination]));
+            jsonArray.map((item) => addContent(tableTouristsDestinations, [item.name, item.dni, item.destination]));
         } else{
             console.log("ERROR");
         }
     }
-//requestTouristsDestinations();
+requestTouristsDestinations();
 
 
 
