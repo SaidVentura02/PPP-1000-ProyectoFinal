@@ -11,10 +11,7 @@ $pathPython = __DIR__."/../python/proccess-related-destinations-data.py";
 
 $fix = fn($text) => str_replace("'","\"",$text);
 
-$getRelatedDestinations = fn() => $fix(shell_exec("swipl -s \"$pathDataModel\" -g \"forall(destino(N,tipo_destino(T)),format('~w,~w~n',[N,T]))\" -t halt | python3 \"$pathPython\" "));
-
-
-
+$getRelatedDestinations = fn() => $fix(shell_exec("swipl -s \"$pathDataModel\" -g \"forall((turista(N,_,D,_,Gr), parada(Gr,_,Dest)), format('~w,~w,~w~n',[N,D,Dest]))\" -t halt | python3 \"$pathPython\" "));
 return [
     "getRelatedDestinations" => $getRelatedDestinations
 ];
