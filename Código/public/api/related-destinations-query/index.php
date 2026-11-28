@@ -8,7 +8,7 @@
 
     [
         "getRelatedDestinations" => $getRelatedDestinations
-    ] = include __DIR__."/../../../service/php/related-destinations-tourist.php";
+    ] = include __DIR__."/../../../service/php/related-destinations.php";
 
     header("Content-Type:application/json");
 
