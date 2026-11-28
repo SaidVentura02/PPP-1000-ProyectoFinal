@@ -100,7 +100,7 @@ parada(grupo_3, 4, 'Cerro Juana Lainez').
 parada(grupo_4, 1, 'Antigua Casa Presidencial').
 parada(grupo_4, 2, 'Basilica de Suyapa').
 parada(grupo_4, 3, 'Cerro Juana Lainez').
-parada(grupo_4, 4, 'Parque Nacional el Picacho').
+parada(grupo_4, 4, 'Parque Nacional El Picacho').
 
 % Definicion de asignar un transporte a un grupo
 transporte_grupo(grupo_1, 'bus pequeño').
