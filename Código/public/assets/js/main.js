@@ -116,7 +116,17 @@ const touristsOfGuide = createElement("div", "", STYLES.divButtonDialog);
 const relatedDestinations = createElement("div", "", STYLES.divButtonDialog);
 const touristsDestinations = createElement("div", "", STYLES.divButtonDialog);
 
-const cleanDataButton = createElement("button", "Limpiar Base de Conocimientos", STYLES.cleanButton);
+//Definicion del boton para limpiar la base de conocimientos
+const deleteData = async () =>{
+        let json = await getData("api/empty-data/");
+        if(json.status){ 
+            console.log(json);
+        } else{
+            console.log("ERROR");
+        }
+    }
+
+const cleanDataButton = createElement("button", "Limpiar Base de Conocimientos", STYLES.cleanButton, deleteData);
 cleanData.appendChild(cleanDataButton);
 
 //Definicion de Dialogs de opciones y estadisticas
